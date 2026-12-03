@@ -1,0 +1,22 @@
+{
+  "about": "AI testing without cases. problem_user's defects are documented by SauceDemo itself; standard_user has none, so a defect reported there is a false alarm. match is a case-insensitive regular expression tried on every reported problem.",
+  "systems": [
+    {
+      "name": "SauceDemo · problem_user",
+      "baseURL": "https://www.saucedemo.com/",
+      "login": {"username": "problem_user", "password": "secret_sauce"},
+      "known": [
+        {"id": "图片全相同", "text": "所有商品显示同一张图片", "match": "(图片|图像|image).{0,30}(相同|一样|重复|同一|一致|same|duplicate|identical)|(相同|一样|重复|同一|same|identical).{0,20}(图片|图像|image)"},
+        {"id": "排序无效", "text": "选择排序方式后商品顺序不变", "match": "排序.{0,40}(无效|不生效|没有变化|未变化|没变|不正确|未生效|错误|不对|没有改变|未改变)|sort.{0,40}(not|no effect|unchanged)"},
+        {"id": "姓氏填不进", "text": "结账时 Last Name 填不进去或填到 First Name", "match": "last ?name|姓氏|姓名.{0,10}(覆盖|填不|无法|清空)"},
+        {"id": "详情串商品", "text": "点击商品打开的是别的商品", "match": "(详情|打开|跳转|进入|点击).{0,80}(不一致|不对应|不匹配|别的商品|其他商品|另一个商品|错误的商品|不同的商品)|wrong (item|product)"}
+      ]
+    },
+    {
+      "name": "SauceDemo · standard_user",
+      "baseURL": "https://www.saucedemo.com/",
+      "login": {"username": "standard_user", "password": "secret_sauce"},
+      "known": []
+    }
+  ]
+}

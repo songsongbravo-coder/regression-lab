@@ -1,0 +1,9 @@
+{
+  "baseURL": "http://127.0.0.1:4317",
+  "casesFile": "cases.xlsx",
+  "extensionPath": "extension",
+  "sourceDir": "source",
+  "outputDir": "../runs",
+  "cron": "0 2 * * *",
+  "timezone": "Asia/Shanghai"
+}

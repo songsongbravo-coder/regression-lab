@@ -1,0 +1,9 @@
+node_modules
+runs
+.env
+midscene_run
+platform-data
+work/
+
+login-secrets.json
+.venv-ocr/

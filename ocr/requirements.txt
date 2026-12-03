@@ -1,0 +1,9 @@
+# Local captcha recognition (captchaMode "local"). Install with: npm run setup:ocr
+# Versions verified together on 2026-11-18. numpy 2.5 needs Python 3.12 or newer.
+ddddocr==1.6.1
+onnxruntime==1.32.0
+numpy==2.5.5
+pillow==13.0.0
+# ddddocr itself selects the GUI build on macOS/Windows and the headless build on Linux.
+opencv-python==5.0.0.93; sys_platform == "win32" or sys_platform == "darwin"
+opencv-python-headless==5.0.0.93; sys_platform == "linux"

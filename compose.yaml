@@ -1,0 +1,18 @@
+services:
+  regression-lab:
+    build: .
+    init: true
+    shm_size: 1gb
+    ports:
+      - "127.0.0.1:4400:4400"
+    environment:
+      HOST: 0.0.0.0
+      PORT: "4400"
+    env_file:
+      - .env
+    volumes:
+      - ./platform-data:/app/platform-data
+      # Optional read-only product sources and unpacked extension:
+      # - /your/product:/products/source:ro
+      # - /your/extension:/products/extension:ro
+    restart: unless-stopped

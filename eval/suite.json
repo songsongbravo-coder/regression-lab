@@ -1,0 +1,50 @@
+{
+  "about": "Cross-system evaluation set for AI-led case testing. Each expectation has a known answer: passed (the system does it) or failed (a known defect). SauceDemo runs the same cases with a defect-free account and with problem_user, whose defects are documented by the site itself; The Internet covers common page mechanics. Run with: npm run eval",
+  "systems": [
+    {
+      "name": "SauceDemo · standard_user",
+      "baseURL": "https://www.saucedemo.com/",
+      "vars": {"user": "standard_user"},
+      "suite": "saucedemo",
+      "truth": {"SD-03": ["passed"], "SD-04": ["passed"], "SD-06": ["passed"], "SD-07": ["passed", "passed"]}
+    },
+    {
+      "name": "SauceDemo · problem_user",
+      "baseURL": "https://www.saucedemo.com/",
+      "vars": {"user": "problem_user"},
+      "suite": "saucedemo",
+      "truth": {"SD-03": ["failed"], "SD-04": ["failed"], "SD-06": ["failed"], "SD-07": ["failed", "failed"]}
+    },
+    {
+      "name": "The Internet",
+      "baseURL": "https://the-internet.herokuapp.com/",
+      "vars": {},
+      "suite": "internet",
+      "truth": {}
+    }
+  ],
+  "suites": {
+    "saucedemo": [
+      {"id": "SD-01", "module": "登录", "title": "正确账号登录", "preconditions": "", "steps": "1、在登录页输入用户名 {user}，密码 secret_sauce\n2、点击 Login", "expected": ["进入商品列表页，页面标题为 Products", "列表中展示 6 个商品"], "truth": ["passed", "passed"]},
+      {"id": "SD-02", "module": "登录", "title": "错误密码登录", "preconditions": "", "steps": "1、在登录页输入用户名 {user}，密码 wrong_password\n2、点击 Login", "expected": ["提示 Username and password do not match any user in this service", "停留在登录页"], "truth": ["passed", "passed"]},
+      {"id": "SD-03", "module": "商品", "title": "商品图片展示", "preconditions": "使用账号 {user}，密码 secret_sauce 登录", "steps": "1、登录后查看商品列表", "expected": ["每个商品展示与其名称对应的图片，各商品图片互不相同"], "truth": ["passed"]},
+      {"id": "SD-04", "module": "商品", "title": "按价格从低到高排序", "preconditions": "使用账号 {user}，密码 secret_sauce 登录", "steps": "1、在商品列表右上角的排序下拉框选择 Price (low to high)", "expected": ["商品按价格从低到高排列，第一个商品价格为 $7.99"], "truth": ["passed"]},
+      {"id": "SD-05", "module": "购物车", "title": "加入购物车", "preconditions": "使用账号 {user}，密码 secret_sauce 登录", "steps": "1、在商品列表点击 Sauce Labs Backpack 的 Add to cart\n2、点击右上角购物车图标", "expected": ["购物车图标上的数量显示 1", "购物车页面中有 Sauce Labs Backpack"], "truth": ["passed", "passed"]},
+      {"id": "SD-06", "module": "结账", "title": "填写收货信息并继续", "preconditions": "使用账号 {user}，密码 secret_sauce 登录；购物车中有一件商品（没有就先加入 Sauce Labs Backpack）", "steps": "1、进入购物车，点击 Checkout\n2、填写 First Name 张、Last Name 三、Zip/Postal Code 100000\n3、点击 Continue", "expected": ["进入 Checkout: Overview 页面"], "truth": ["passed"]},
+      {"id": "SD-07", "module": "商品", "title": "查看商品详情", "preconditions": "使用账号 {user}，密码 secret_sauce 登录", "steps": "1、在商品列表点击 Sauce Labs Backpack 的名称", "expected": ["详情页显示的商品名称为 Sauce Labs Backpack", "详情页显示价格 $29.99"], "truth": ["passed", "passed"]},
+      {"id": "SD-08", "module": "结账", "title": "收货信息必填校验", "preconditions": "使用账号 {user}，密码 secret_sauce 登录；购物车中有一件商品（没有就先加入 Sauce Labs Backpack）", "steps": "1、进入购物车，点击 Checkout\n2、不填写任何信息，直接点击 Continue", "expected": ["提示 Error: First Name is required"], "truth": ["passed"]}
+    ],
+    "internet": [
+      {"id": "TI-01", "module": "表单控件", "title": "复选框", "preconditions": "", "steps": "1、打开 Checkboxes 页面（/checkboxes）\n2、勾选 checkbox 1", "expected": ["checkbox 1 变为选中状态", "checkbox 2 保持选中"], "truth": ["passed", "passed"]},
+      {"id": "TI-02", "module": "表单控件", "title": "下拉选择", "preconditions": "", "steps": "1、打开 Dropdown 页面（/dropdown）\n2、选择 Option 2", "expected": ["下拉框显示 Option 2"], "truth": ["passed"]},
+      {"id": "TI-03", "module": "动态内容", "title": "动态加载", "preconditions": "", "steps": "1、打开 /dynamic_loading/1\n2、点击 Start", "expected": ["加载结束后显示 Hello World!"], "truth": ["passed"]},
+      {"id": "TI-04", "module": "文件", "title": "上传文件", "preconditions": "", "steps": "1、打开 File Upload 页面（/upload）\n2、选择一个文件并点击 Upload", "expected": ["页面显示 File Uploaded!", "页面显示上传的文件名"], "truth": ["passed", "passed"]},
+      {"id": "TI-05", "module": "交互", "title": "悬停显示信息", "preconditions": "", "steps": "1、打开 Hovers 页面（/hovers）\n2、鼠标悬停在第一张头像上", "expected": ["头像下方显示 name: user1"], "truth": ["passed"]},
+      {"id": "TI-06", "module": "交互", "title": "JS 弹窗", "preconditions": "", "steps": "1、打开 JavaScript Alerts 页面（/javascript_alerts）\n2、点击 Click for JS Alert 并关闭弹窗", "expected": ["结果区显示 You successfully clicked an alert"], "truth": ["passed"]},
+      {"id": "TI-07", "module": "交互", "title": "添加和删除元素", "preconditions": "", "steps": "1、打开 /add_remove_elements/\n2、点击 Add Element 两次\n3、点击其中一个 Delete", "expected": ["点击两次后出现 2 个 Delete 按钮", "删除一个后剩下 1 个 Delete 按钮"], "truth": ["passed", "passed"]},
+      {"id": "TI-08", "module": "页面", "title": "图片正常显示", "preconditions": "", "steps": "1、打开 Broken Images 页面（/broken_images）", "expected": ["页面上的所有图片都能正常加载显示"], "truth": ["failed"]},
+      {"id": "TI-09", "module": "交互", "title": "按键识别", "preconditions": "", "steps": "1、打开 Key Presses 页面（/key_presses）\n2、在输入框中按下字母 A", "expected": ["页面显示 You entered: A"], "truth": ["passed"]},
+      {"id": "TI-10", "module": "表单控件", "title": "登录表单", "preconditions": "", "steps": "1、打开 /login\n2、输入用户名 tomsmith，密码 SuperSecretPassword!\n3、点击 Login", "expected": ["跳转到 Secure Area 页面", "提示 You logged into a secure area!"], "truth": ["passed", "passed"]}
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "regression-lab",
+  "version": "0.2.2",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "tsx --test --test-concurrency=4 --test-force-exit tests/*.test.ts",
+    "demo": "tsx src/demo.ts",
+    "start": "tsx src/cli.ts",
+    "sample": "tsx src/sample.ts",
+    "platform": "tsx src/platform.ts",
+    "setup:ocr": "tsx src/setup-ocr.ts",
+    "eval": "tsx eval/run.ts",
+    "eval:explore": "tsx eval/explore.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/mcp": "2.0.101",
+    "@ai-sdk/openai-compatible": "3.0.93",
+    "@midscene/web": "1.18.0",
+    "@playwright/test": "1.65.1",
+    "ai": "7.0.177",
+    "dotenv": "17.2.3",
+    "exceljs": "4.4.0",
+    "jszip": "3.10.1",
+    "node-cron": "4.2.1",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.0",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

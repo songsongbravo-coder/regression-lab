@@ -1,0 +1,214 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regression Lab · 回归工作台</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script src="/app.js"></script><script src="/workbench.js" defer></script><script src="/explore.js" defer></script><script src="/report.js" defer></script><script src="/run-live.js" defer></script><script src="/chat.js" defer></script></head><body>
+<div class="app">
+<aside class="rail" aria-label="功能导航"><nav id="platform-nav" aria-label="测试工作区"></nav><div class="rail-spacer"></div><button id="global-settings-trigger" class="rail-item" type="button" aria-label="设置" aria-haspopup="dialog" aria-controls="global-settings-dialog"><span class="rail-icon" data-icon="settings"></span><span>设置</span></button></aside>
+<aside class="nav" id="sidebar"><div class="nav-inner">
+ <button id="ch-new" class="nav-new" type="button">新聊天</button>
+</div>
+ <div class="nav-scroll">
+  <div class="nav-label">
+   <span class="project-label">项目 <span id="project-count">0</span></span>
+   <button id="project-group-toggle" type="button" aria-expanded="true" aria-controls="projects">
+    项目<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4 6 8 9.5 4"/></svg>
+   </button>
+   <button id="new-project" type="button" title="新建项目" aria-label="新建项目" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></button>
+  </div>
+  <nav id="projects" aria-label="项目"></nav>
+  <div class="nav-label">最近</div>
+  <div id="ch-sessions"></div>
+ </div>
+ <div id="ch-history-menu" popover aria-label="对话操作">
+  <button type="button" data-history-action="copy">复制对话标题</button>
+  <button type="button" data-history-action="record">保存到测试记录</button>
+ </div>
+</aside>
+<div class="main">
+ <header class="topbar"><button id="nav-toggle" class="nav-toggle" type="button" aria-label="打开导航" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button><button id="sidebar-collapse" class="sidebar-collapse" type="button" aria-label="收起侧栏" aria-controls="sidebar" aria-expanded="true" title="收起/展开侧栏 (⌘B)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button><div class="crumb">工作空间<span>/</span><b id="crumb">新建项目</b></div><div class="grow"></div>
+  <div id="queue-pill" class="queue-pill" hidden></div>
+ </header>
+ <div class="content">
+  <div class="page-head"><div><h1 id="heading">新建测试项目</h1><p id="subheading"></p></div><div class="actions" id="head-actions"></div></div>
+  <nav class="tabs" id="tabs" hidden aria-label="项目页面"></nav>
+  <section class="view" data-view="platform" hidden><div id="platform-workspace"></div></section>
+
+  <!-- 概览 -->
+  <section class="view" data-view="overview" hidden>
+   <div class="project-tools"><button class="btn primary" id="project-chat-new" type="button">在这个项目里新开对话</button></div>
+   <div id="live-banner" class="live" hidden></div>
+   <div id="kpis" class="grid kpis"></div>
+   <div class="grid ov-cols">
+    <div class="card c-runs"><div class="card-h"><h3>运行记录</h3><span class="sub">关闭页面不影响执行</span><div class="right"><button class="btn sm ghost" type="button" data-goto="runs" id="all-runs">全部记录 →</button></div></div><div id="overview-runs"></div></div>
+    <div class="card c-chart"><div class="card-h"><h3>最近 10 次执行</h3><span class="sub">按用例结果堆叠</span><div class="right legend-chips"><span class="chip"><i class="dot ok"></i>通过</span><span class="chip"><i class="dot fail"></i>失败</span><span class="chip"><i class="dot warn"></i>未得出结论</span></div></div><div class="card-b"><div id="chart" class="chart"></div></div></div>
+    <div class="card c-mods"><div class="card-h"><h3>模块健康度</h3><span class="sub">最近一次结果</span></div><div class="card-b" id="mods"></div></div>
+   </div>
+  </section>
+
+  <!-- 测试用例 -->
+  <section class="view" data-view="cases" hidden>
+   <div class="upload-row card" id="upload-zone"><span class="xls">XLSX</span><div class="upload-text"><b id="case-count">等待上传</b><span id="import-note" class="hint">选择 .xlsx 文件导入，单个文件不超过 16MB。</span></div><button id="select-file" class="btn" type="button">选择文件</button><input type="file" id="upload" accept=".xlsx" hidden></div>
+   <div class="library-sources" role="group" aria-label="用例来源"><button type="button" data-library-source="import" aria-pressed="true">上传用例</button><button type="button" data-library-source="ai" aria-pressed="false">AI 助手用例</button><span id="library-count" class="muted"></span></div>
+   <div id="wb-ai" hidden></div>
+   <div id="workbench" class="wb-cols" hidden>
+    <div class="card wb-main">
+     <div class="toolbar"><label class="sel">模块<select id="wb-module"><option value="">全部模块</option></select></label><label class="sel">状态<select id="wb-status"><option value="">全部状态</option><option value="failed">最近失败</option><option value="blocked">最近未得出结论</option><option value="passed">最近通过</option><option value="none">未执行</option><option value="pending">脚本待确认</option><option value="grounding">定位待确认</option><option value="confirmed">已确认</option><option value="excluded">已排除</option><option value="stale">用例已变更</option></select></label><label class="sel search"><svg class="ico search-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.6"/><path d="m10.8 10.8 3 3"/></svg><input id="wb-search" type="search" placeholder="搜索编号或标题" aria-label="搜索编号或标题"></label></div>
+     <div class="stats" id="wb-summary" aria-live="polite"></div>
+     <div id="wb-bulk" class="bulk" hidden><span id="wb-selected">已选 0 条</span><button type="button" class="btn sm" data-bulk="run">执行所选</button><button type="button" class="btn sm" data-bulk="replan">重新规划并执行</button><button type="button" class="btn sm" data-bulk="confirm">确认脚本</button><button type="button" class="btn sm" data-bulk="exclude">排除</button><button type="button" class="btn sm" data-bulk="include">恢复</button><button type="button" class="x" data-bulk="clear">取消选择</button></div>
+     <div id="wb-table" class="wb-table"></div>
+     <div id="wb-more" class="wb-more" hidden></div>
+    </div>
+    <div class="grid wb-side">
+     <details class="card"><summary class="card-h"><h3>脚本版本</h3><span class="sub">按模块保存</span></summary><div class="card-b ver-list" id="wb-version-list"></div></details>
+     <div class="card" id="wb-explore-card" hidden><div class="card-h"><h3>AI 自动探索</h3></div><div class="card-b" id="wb-explore-summary"></div></div>
+    </div>
+   </div>
+   <div id="case-preview"></div>
+  </section>
+
+  <!-- AI 自动探索 -->
+  <section class="view" data-view="explore" hidden>
+   <div id="explore-panel">
+    <div class="card last" id="ex-last"></div>
+    <section class="card exl" id="ex-live" hidden>
+     <div class="exl-h"><b>正在探索</b><span class="badge run" id="exl-phase">登录</span><span class="muted" id="exl-step"></span><span class="exl-meter" id="exl-meter"></span><button class="btn sm danger exl-stop" id="exl-stop" type="button" hidden>停止探索</button></div>
+     <div class="exl-b">
+      <div class="exl-pages"><div class="exl-t">页面 <span class="muted" id="exl-pcount"></span></div><ol id="exl-plist"></ol></div>
+      <div class="exl-main">
+       <div class="exl-t" id="exl-scen">等待开始</div>
+       <p class="exl-say" id="exl-say"></p>
+       <ol class="exl-steps" id="exl-steps"></ol>
+       <div class="exl-t">本页场景</div><ul class="exl-list" id="exl-list"></ul>
+      </div>
+      <div class="exl-side">
+       <figure class="exl-shot"><img id="exl-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="当前页面截图" hidden><figcaption class="muted" id="exl-url"></figcaption></figure>
+       <div class="exl-t">安全记录 <span class="muted" id="exl-scount"></span></div><ul class="exl-safety" id="exl-safety"></ul>
+      </div>
+     </div>
+    </section>
+    <div class="ex">
+     <div class="card c-map"><div class="card-h"><h3>功能地图</h3><span class="sub" id="ex-map-count"></span><div class="right"><span class="chip">菜单扫描 · 不调用模型</span></div></div><div class="tree" id="ex-map"></div></div>
+     <div class="card c-scen"><div class="card-h"><h3>已测场景</h3><span class="sub" id="explore-count">探索时记住已测过的场景，下次不重复</span></div>
+      <div class="toolbar"><label class="sel">页面<select id="ex-page"><option value="">全部页面</option></select></label><label class="sel">状态<select id="ex-status"><option value="">全部场景</option><option value="failed">上次失败</option><option value="passed">通过</option><option value="excluded">已排除</option></select></label><div class="ex-chips" id="ex-chips"></div></div>
+      <div id="ex-list"></div></div>
+     <div class="ex-side">
+            <div class="card c-rules"><div class="card-h"><h3>安全规则</h3><span class="sub">执行器强制检查</span></div><div class="card-b rules" id="ex-rules"></div></div>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- 运行记录 -->
+  <section class="view" data-view="runs" hidden>
+   <div class="card"><div class="card-h"><h3>运行记录</h3><span class="sub" id="job-count">0 次执行</span><div class="right"><span class="sub">关闭页面不影响执行</span><button class="btn sm ghost" type="button" id="clear-jobs" hidden>清空历史记录</button></div></div><div id="jobs" class="empty-box">运行后，在这里查看结果、日志与证据截图。</div></div>
+  </section>
+
+  <!-- 执行报告（用例 / AI 探索） -->
+  <section class="view" data-view="report" hidden><div id="rp"></div></section>
+  <section class="view" data-view="run" hidden><div id="rl"></div></section>
+  <section class="view" data-view="chat" hidden><div id="ch"></div></section>
+
+
+ </div>
+</div>
+</div>
+<dialog id="project-dialog" class="project-modal project-settings-modal" aria-labelledby="project-dialog-title">
+ <form id="project-form">
+  <header class="project-modal-head"><h2 id="project-dialog-title">新建测试项目</h2><button class="project-modal-close" type="button" data-modal-close aria-label="关闭"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header>
+  <div class="project-modal-body">
+   <div class="row2">
+    <label class="field">项目名称<input class="input" name="name" required maxlength="100" placeholder="例如：业务管理系统" autofocus></label>
+    <label class="field">系统地址<input class="input" name="baseURL" type="url" required placeholder="https://test.example.com"></label>
+   </div>
+   <p id="project-file-note" class="help" hidden></p>
+     <section class="card sec" id="sec-login"><div class="card-h"><h3>登录配置</h3><span id="login-summary" class="muted"></span><div class="right"><label class="switch-label">执行前自动登录<input type="checkbox" name="loginEnabled" class="switch"></label></div></div>
+      <div class="card-b grid" id="login-fields" hidden>
+       <div class="note info">每轮只登录一次，后续用例按顺序复用登录状态；检测到回到登录页时重新登录。出现租户授权窗口时，默认选择第一个租户并授权。</div>
+       <div class="row2"><label class="field">登录账号<input class="input" name="loginUsername" autocomplete="off" placeholder="填写测试账号"></label><label class="field">登录密码<input class="input" name="loginPassword" type="password" autocomplete="new-password" placeholder="填写测试密码"><span id="login-password-note" class="help"></span></label></div>
+       <label class="field">登录地址 <span class="muted opt">（可选）</span><input class="input" name="loginURL" type="url" placeholder="留空则使用系统地址"></label>
+       <div class="field"><span class="flabel">验证码方式</span><div class="seg3"><label class="choice"><input type="radio" name="captchaMode" value="fixed" checked><span class="radio"></span><span><b>固定验证码</b><small>测试环境预设的验证码</small></span></label><label class="choice"><input type="radio" name="captchaMode" value="none"><span class="radio"></span><span><b>无验证码</b><small>登录页没有验证码</small></span></label><label class="choice"><input type="radio" name="captchaMode" value="model"><span class="radio"></span><span><b>模型识别</b><small>视觉模型读取图片字符</small></span></label><label class="choice"><input type="radio" name="captchaMode" value="local"><span class="radio"></span><span><b>本地识别</b><small>服务器上 ddddocr 离线识别</small></span></label></div></div>
+       <label class="field" id="fixed-code-field">固定验证码<input class="input" name="loginFixedCode" type="password" autocomplete="new-password" placeholder="填写固定验证码"><span id="login-code-note" class="help"></span></label>
+       <div class="captcha-row">
+        <div id="captcha-type-field" class="field" hidden><span class="flabel" id="captcha-type-label">验证码内容</span><div class="mini-seg" role="radiogroup" aria-labelledby="captcha-type-label"><label><input type="radio" name="loginCaptchaType" value="text" checked><span>字符</span></label><label><input type="radio" name="loginCaptchaType" value="arithmetic"><span>算术题</span></label></div></div>
+        <div id="captcha-local-fields" class="captcha-local" hidden><div class="row-rules" id="captcha-text-rules"><label class="field">字符范围<select class="input" name="loginCaptchaCharset"><option value="digits">数字 0–9</option><option value="letters">字母 a–z、A–Z</option><option value="alnum">数字和字母</option><option value="any">不限（ddddocr 默认字符集）</option></select></label><label class="field">位数<input class="input" name="loginCaptchaLength" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="留空不校验"></label></div></div>
+        <div id="captcha-arithmetic-fields" class="field" hidden><label class="field captcha-digits">算式里每个数字的位数<select class="input" name="loginCaptchaDigits"><option value="1">一位数（如 6 − 2 = ?）</option><option value="2">两位数（如 16 − 12 = ?）</option></select></label></div>
+       </div>
+       <p id="local-ocr-status" class="note ocr-status" data-state="checking" aria-live="polite" hidden><i aria-hidden="true"></i><span>正在检查本地识别环境…</span></p>
+       <p class="help" id="captcha-local-hint" hidden>结果不符合字符范围或位数时自动刷新重识别，每次提交前最多 3 次，不提交不合格的值；服务端判定验证码错误时刷新后重试一次。</p>
+       <p id="captcha-arithmetic-note" class="help" hidden>识别出算式后由平台计算结果再填写，支持加、减、乘、除（整除）。按设置的位数读取前后两个数字，后面的“= ?”忽略。识别结果不符合时刷新重新识别，每次提交前最多 3 次；服务端判定验证码错误时刷新后重试一次。</p>
+       <p id="captcha-model-note" class="help" hidden>使用「模型接入」中的视觉模型读取原图。验证码校验失败时刷新重试一次，仍失败则停止。</p>
+       <div class="clear-row"><label class="check-label"><input type="checkbox" name="loginClearPassword">清除已保存的密码</label><label class="check-label"><input type="checkbox" name="loginClearFixedCode">清除已保存的固定验证码</label></div>
+      </div>
+      <details class="collapse login-advanced"><summary>高级定位<span class="muted">自动识别输入框或按钮失败时，填写 CSS 选择器</span></summary><div class="card-b row3"><label class="field">账号输入框<input class="input" name="loginUsernameSelector" placeholder="自动识别"></label><label class="field">密码输入框<input class="input" name="loginPasswordSelector" placeholder="自动识别"></label><label class="field">验证码输入框<input class="input" name="loginCaptchaInputSelector" placeholder="自动识别"></label><label class="field">验证码图片<input class="input" name="loginCaptchaImageSelector" placeholder="自动识别"></label><label class="field">登录按钮<input class="input" name="loginSubmitSelector" placeholder="自动识别"></label><label class="field">登录成功标识<input class="input" name="loginSuccessSelector" placeholder="默认检查密码框消失"></label></div></details>
+     </section>
+     <section class="card sec" id="sec-more"><div class="card-h"><h3>更多选项</h3><span class="sub">可选</span></div>
+      <details class="collapse first"><summary>插件与源码目录<span class="muted" id="more-src-summary">未填写</span></summary><div class="card-b row2"><label class="field">插件构建目录<input class="input" name="extensionPath" placeholder="执行服务器上的绝对路径"></label><label class="field">授权源码目录<input class="input" name="sourceDir" placeholder="执行服务器上的绝对路径"></label></div></details>
+      <details class="collapse"><summary>定时执行<span class="muted" id="schedule-summary">未启用</span></summary><div class="card-b grid"><label class="check-label"><input type="checkbox" name="scheduleEnabled">启用定时任务</label><div class="row2"><label class="field">Cron 表达式<input class="input mono" name="cron" placeholder="0 2 * * *"></label><label class="field">时区<input class="input" name="timezone" value="Asia/Shanghai"></label></div><p class="help">例如每天 02:00 执行。服务运行期间生效，重启后恢复配置。</p></div></details>
+     </section>
+   <p class="project-modal-error" role="alert" id="project-dialog-error" hidden></p>
+  </div>
+  <footer class="project-modal-foot"><button class="btn danger" type="button" id="delete-project" hidden>删除项目</button><button class="btn" type="button" data-modal-close>取消</button><button class="btn primary" id="save-project" type="submit">保存项目</button></footer>
+ </form>
+</dialog>
+<dialog id="run-dialog" class="project-modal" aria-labelledby="run-dialog-title">
+ <form id="run-form">
+  <header class="project-modal-head"><div><h2 id="run-dialog-title">开始执行</h2><p class="muted" id="run-project-name"></p></div><button class="project-modal-close" type="button" data-modal-close aria-label="关闭"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header>
+  <div class="project-modal-body">
+   <div class="run-kind" id="run-kind" role="radiogroup" aria-label="执行方式"><button type="button" role="radio" data-run-kind="cases" aria-checked="true" class="on">按用例执行</button><button type="button" role="radio" data-run-kind="explore" aria-checked="false">只做 AI 测试（不用用例）</button></div>
+   <div id="run-explore-active" class="run-explore-active" hidden>
+    <div class="run-explore-active-info"><span id="run-explore-active-badge" class="badge run">探索中</span><span id="run-explore-active-text"></span></div>
+    <div class="run-explore-active-acts"><button class="btn sm" id="run-explore-live" type="button">查看进度</button><button class="btn sm danger" id="run-explore-stop" type="button">停止探索</button></div>
+   </div>
+   <section aria-labelledby="scope-title">
+    <div class="run-scope-head"><h3 id="scope-title">选择模块</h3><div class="run-scope-actions"><button class="btn sm ghost" id="rescan-menus" type="button" hidden>重新扫描菜单</button><button class="btn sm" id="select-all" type="button">全选</button></div></div>
+    <input id="run-scope-search" class="input" type="search" aria-label="搜索模块" placeholder="搜索模块" hidden>
+    <div id="modules" class="scope"></div>
+    <p id="run-scan-note" class="hint" role="status" hidden></p>
+    <p id="run-scope-empty" class="hint" hidden>没有匹配的模块。</p>
+    <p id="run-versions" class="src" hidden></p>
+   </section>
+   <p id="run-explore-only-hint" class="muted" hidden>当前没有可执行用例，可以直接探索系统。</p>
+   <label id="run-explore-option" class="run-explore-option">
+    <input type="checkbox" id="run-explore-after" name="exploreAfterCases" aria-describedby="run-explore-hint">
+    <span><b>跑完用例后继续探索</b><small id="run-explore-hint">AI 接着测用例到过的页面，按测试点补齐覆盖，发现的新场景进入用例库待确认。</small></span>
+   </label>
+   <label id="run-explore-reset-option" class="run-explore-option" hidden>
+    <input type="checkbox" id="run-explore-reset" name="resetExplore" aria-describedby="run-explore-reset-hint">
+    <span><b>重新探索（清空上次记忆）</b><small id="run-explore-reset-hint">清空之前记住的已测场景与覆盖记录，对所选范围从头重新探索。</small></span>
+   </label>
+   <p class="project-modal-error" role="alert" id="run-dialog-error" hidden></p>
+  </div>
+  <footer class="project-modal-foot"><p class="muted run-selection" id="run-selection" role="status"></p><button class="btn" type="button" data-modal-close>取消</button><button id="run" class="btn primary" type="submit"><span>开始执行</span></button></footer>
+ </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<dialog id="auth" class="auth"><form id="auth-form"><span class="brand-mark">R</span><h2>访问工作台</h2><p>输入服务端配置的平台访问令牌。</p><label class="field">访问令牌<input class="input" id="token" type="password" required></label><button class="btn primary lg">进入工作台</button></form></dialog>
+<dialog id="global-settings-dialog" class="project-modal global-settings-modal" aria-labelledby="global-settings-title">
+ <header class="project-modal-head"><h2 id="global-settings-title">全局设置</h2><button id="global-settings-close" class="project-modal-close" type="button" aria-label="关闭全局设置"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header>
+ <div class="project-modal-body">
+  <fieldset class="appearance"><legend>外观</legend><div class="seg2"><label><input type="radio" name="appearance" value="light"><span>浅色</span></label><label><input type="radio" name="appearance" value="dark"><span>深色</span></label><label><input type="radio" name="appearance" value="system"><span>跟随系统</span></label></div></fieldset>
+  <section id="model-settings" class="preference-models" aria-labelledby="model-settings-title">
+   <h3 id="model-settings-title">模型接入</h3>
+   <p class="help">填写公司中转站的 Chat Completions 兼容接口。保存后，新任务立即使用。</p>
+   <p id="model-settings-load" class="help" role="status" hidden></p>
+   <button id="retry-model-settings" class="btn sm" type="button" hidden>重试</button>
+   <form id="model-settings-form" class="db" hidden>
+  <section class="ms"><div class="ms-h"><span id="planner-state" class="badge queue">待配置</span><b>规划模型</b><span class="sub">理解用例 · 操作页面 · 判定结果 · AI 测试</span></div><div class="ms-b">
+   <label class="field">中转站 Base URL<input class="input" name="plannerBaseURL" type="url" placeholder="https://gateway.example/v1" autocomplete="off"></label>
+   <div class="ms-row"><div class="field model-name-field"><label for="planner-model-name">模型名称</label><div class="model-name-row"><div class="input combo-input"><input id="planner-model-name" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="planner-model-options" name="plannerModel" placeholder="填写中转站提供的模型名称" autocomplete="off"><button class="model-toggle" type="button" data-toggle-models="planner" aria-label="展开规划模型列表" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.2 8 10l3.8-3.8"/></svg></button></div><button class="btn" type="button" data-get-models="planner">获取模型</button></div><p id="planner-model-list-status" class="help model-list-status" role="status"></p><div id="planner-model-list" class="model-discovery" hidden><div class="model-discovery-heading"><span id="planner-model-count"></span><span>输入筛选 · <span class="kbd">Esc</span> 收起<button type="button" data-close-models="planner" aria-label="收起规划模型列表"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></span></div><div id="planner-model-options" class="model-options" role="listbox" aria-label="选择规划模型"></div></div></div><label class="field timeout-field">请求超时（秒）<span class="input with-suffix"><input name="plannerTimeout" type="number" min="1" max="180" value="60"><span class="suffix">上限 180</span></span></label></div>
+   <label class="field">API Key<input class="input" name="plannerKey" type="password" autocomplete="new-password" placeholder="输入 API Key"><span class="help" id="planner-key-note">尚未配置密钥</span></label>
+   <div class="testline"><button class="btn sm" type="button" data-test-model="planner">测试规划模型</button><p id="planner-test-result" class="model-test-result" role="status">测试文本与 JSON 响应</p><label class="check-label clear-key"><input type="checkbox" name="plannerClearKey">清除已保存密钥</label></div>
+  </div></section>
+  <section class="ms"><div class="ms-h"><span id="vision-state" class="badge queue">待配置</span><b>视觉模型</b><span class="sub">模型识别验证码（可不填）</span></div><div class="ms-b">
+   <label class="field">视觉中转站 Base URL<input class="input" name="visionBaseURL" type="url" placeholder="https://gateway.example/v1" autocomplete="off"><span class="help">可与规划模型使用同一中转站；模型须支持图片输入</span></label>
+   <div class="ms-row"><div class="field model-name-field"><label for="vision-model-name">视觉模型名称</label><div class="model-name-row"><div class="input combo-input"><input id="vision-model-name" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vision-model-options" name="visionModel" placeholder="填写支持图片输入的模型名称" autocomplete="off"><button class="model-toggle" type="button" data-toggle-models="vision" aria-label="展开视觉模型列表" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.2 8 10l3.8-3.8"/></svg></button></div><button class="btn" type="button" data-get-models="vision">获取模型</button></div><p id="vision-model-list-status" class="help model-list-status" role="status"></p><div id="vision-model-list" class="model-discovery" hidden><div class="model-discovery-heading"><span id="vision-model-count"></span><span>输入筛选 · <span class="kbd">Esc</span> 收起<button type="button" data-close-models="vision" aria-label="收起视觉模型列表"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></span></div><div id="vision-model-options" class="model-options" role="listbox" aria-label="选择视觉模型"></div></div></div><label class="field timeout-field">请求超时（秒）<span class="input with-suffix"><input name="visionTimeout" type="number" min="1" max="180" value="60"><span class="suffix">上限 180</span></span></label></div>
+   <div class="row2"><label class="field">视觉 API Key<input class="input" name="visionKey" type="password" autocomplete="new-password" placeholder="输入视觉模型的 API Key"><span class="help" id="vision-key-note">尚未配置密钥</span></label><label class="field">模型类型 Family<input class="input" name="visionFamily" placeholder="如 qwen3、gpt-5" autocomplete="off"></label></div>
+   <div class="testline"><button class="btn sm" type="button" data-test-model="vision">测试视觉模型</button><p id="vision-test-result" class="model-test-result" role="status">使用不含业务数据的测试图片</p><label class="check-label clear-key"><input type="checkbox" name="visionClearKey">清除已保存密钥</label></div>
+  </div></section>
+   </form>
+  </section>
+ </div>
+ <footer class="project-modal-foot"><p id="model-settings-message" class="model-settings-message" role="status"></p><button id="global-settings-done" class="btn" type="button">关闭</button><button id="save-model-settings" class="btn primary" type="submit" form="model-settings-form" disabled>保存模型配置</button></footer>
+</dialog>
+<dialog id="shot-lightbox" class="shot-lightbox" aria-label="截图预览">
+ <header class="shot-lightbox-head"><span id="shot-lightbox-cap" class="shot-lightbox-cap"></span><div class="shot-lightbox-acts"><a id="shot-lightbox-raw" class="btn sm ghost" href="#" target="_blank" rel="noopener">新窗口打开 ↗</a><button id="shot-lightbox-close" class="project-modal-close" type="button" aria-label="关闭截图预览"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div></header>
+ <div class="shot-lightbox-stage"><img id="shot-lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="证据截图预览" hidden></div>
+</dialog>
+</body></html>
